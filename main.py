@@ -48,8 +48,9 @@ REGION_CODE = {
     "NA": "NA", "LA": "LA", "EU": "EU", "RU": "RU", "AF": "AF",
     "ME": "ME", "SA": "SA", "EA": "EA", "SEA": "SEA", "OC": "OC",
 }
-REGION_COUNT = {"NA": 6, "LA": 3, "EU": 5, "RU": 3, "AF": 4,
-                "ME": 4, "SA": 6, "EA": 4, "SEA": 3, "OC": 2}
+# REGION_COUNT is NOT kept here: it is derived from STORIES below so the
+# masthead, the count bar and the map pins can never disagree with the
+# printed entries.
 REGION_ORDER = ["NA", "LA", "EU", "RU", "AF", "ME", "SA", "EA", "SEA", "OC"]
 
 CERT_COLOUR = {"OFFICIAL": (26, 96, 44), "CONFIRMED": (34, 92, 138),
@@ -269,8 +270,8 @@ STORIES = [
     # -- heroes (their briefs carry the hard numbers) --
     dict(n=1, region="SEA", kind="hero",
          headline="Asia floods kill more than 1,750",
-         brief="Indonesia 867 dead, Sri Lanka 607, Thailand 276. Rescuers "
-               "race to cut-off towns as the tolls keep rising.",
+         brief="Indonesia 867 dead, Sri Lanka 607, Thailand 276 — plus "
+               "735 missing. Rescuers race to cut-off towns.",
          why="The deadliest Asian weather disaster in years, hitting "
              "three countries at once.",
          bignum="1,750+",
@@ -278,14 +279,15 @@ STORIES = [
          pins=[(95.5, 4.5, -12, 22), (80.7, 7.0, -22, 18),
                (100.5, 13.75, 24, -22)]),
     dict(n=2, region="ME", kind="hero",
-         headline="Gulf tankers hit by mines",
-         brief="Three tankers hit mines in Hormuz. Riyadh hit back at "
-               "the Houthis; a US F-16 fell, its pilot rescued.",
+         headline="Iran says tankers hit Hormuz mines",
+         brief="Iran's Guards say tankers hit mines in Hormuz — "
+               "unverified. Riyadh hit back; a US F-16 fell, pilot "
+               "rescued.",
          why="The strait carries a fifth of world seaborne oil — every "
              "incident moves prices.",
          bignum="3",
-         source="Reuters / CENTCOM", cert="CONFIRMED",
-         pins=[(46.7, 24.6, 18, -22), (56.5, 26.6, 28, 3)]),
+         source="IRGC via Reuters / CENTCOM", cert="CLAIM",
+         pins=[(56.5, 26.6, 28, 3), (46.7, 24.6, 18, -22)]),
     dict(n=3, region="SA", kind="hero",
          headline="Gunmen storm a giant copper mine",
          brief="Gunmen stormed the Reko Diq camp; 950-plus rescued. "
@@ -309,7 +311,7 @@ STORIES = [
     dict(n=6, region="NA", kind="secondary",
          headline="Fort Hood gunman executed",
          brief="First military firing squad since 1945.",
-         source="BBC", cert="CONFIRMED",
+         source="BBC / AP", cert="CONFIRMED",
          pins=[(-97.8, 31.1, -24, -14)]),
     dict(n=7, region="NA", kind="secondary",
          headline="Trump names Waltz press secretary",
@@ -334,7 +336,7 @@ STORIES = [
     dict(n=11, region="AF", kind="secondary",
          headline="Gambia votes, Barrow seeks 3rd term",
          brief="About 1.15 million registered to vote.",
-         source="AP", cert="CONFIRMED",
+         source="AP / SCMP", cert="CONFIRMED",
          pins=[(-16.6, 13.45, -11, 7)]),
     # -- bottom briefs --
     dict(n=12, region="NA", kind="brief",
@@ -355,12 +357,12 @@ STORIES = [
     dict(n=15, region="LA", kind="brief",
          headline="Leaflets over Havana",
          brief="Cuba: airspace violation.",
-         source="BBC", cert="CONFIRMED",
+         source="BBC / France 24", cert="CONFIRMED",
          pins=[(-82.4, 23.1, 0, 0)]),
     dict(n=16, region="LA", kind="brief",
          headline="Stones at Machado convoy",
          brief="No injuries on pilgrimage route.",
-         source="CNA", cert="CONFIRMED",
+         source="CNA / G1", cert="CONFIRMED",
          pins=[(-69.0, 9.0, 0, 0)]),
     dict(n=17, region="LA", kind="brief",
          headline="Mercosur split on tariffs",
@@ -375,12 +377,12 @@ STORIES = [
     dict(n=19, region="EU", kind="brief",
          headline="21 more remains at Tuam",
          brief="Excavation adds to Irish inquiry.",
-         source="BBC", cert="OFFICIAL",
+         source="ODAIT via BBC", cert="OFFICIAL",
          pins=[(-8.85, 53.5, -33, -17)]),
     dict(n=20, region="EU", kind="brief",
          headline="EU adopts sanctions",
          brief="Strikes hit Kyiv embassies.",
-         source="Anadolu", cert="CONFIRMED",
+         source="Anadolu / Reuters", cert="CONFIRMED",
          pins=[(4.35, 50.85, 13, -29)]),
     dict(n=21, region="RU", kind="brief",
          headline="Strikes hit 13 regions",
@@ -469,6 +471,12 @@ STORIES = [
          pins=[(151.2, -33.8, -14, 12)]),
 ]
 
+# Region counts are derived from the story data itself (single source of
+# truth): the count bar, and the story total in the masthead, are computed
+# from STORIES, never typed by hand.
+REGION_COUNT = {r: sum(1 for s in STORIES if s["region"] == r)
+                for r in REGION_ORDER}
+
 # Timeline: (clock or "", place, event). Clock only where a wire stated one.
 TIMELINE = [
     ("23:50", "Fujian", "Tunnel fire"),
@@ -483,9 +491,9 @@ TIMELINE = [
     ("", "Abu Dhabi", "Hadjar on pole"),
 ]
 
-DATE_CHECK = ("Checked: flood tolls as of Saturday; Channel deaths "
-              "confirmed by BBC + Guardian; F-16 cause unproven; Reko Diq "
-              "toll disputed.")
+DATE_CHECK = ("Flood tolls at Saturday; Channel deaths confirmed "
+              "(BBC/Guardian); tanker mines an IRGC claim, unverified; "
+              "F-16 cause unproven; Reko Diq disputed.")
 LEGEND = ("OFFICIAL primary source · CONFIRMED 2+ wires · REPORTED one "
           "wire · CLAIM a party's claim, attributed")
 CREDITS = ("Sources: AP, Reuters, BBC, Al Jazeera, AFP, The Hindu, "
@@ -538,6 +546,21 @@ def scene_floods(cv, x, y, w, h):
     cv.polys([[(x + 0.74 * w, water_y + 0.28 * h),
                (x + 0.85 * w, water_y + 0.04 * h),
                (x + 0.96 * w, water_y + 0.28 * h)]], (150, 84, 60))
+    # roof tile lines and ridge caps, so the roofs read as tiled
+    for rx, ry, rw, tone in ((0.13, 0.16, 0.14, (140, 74, 46)),
+                             (0.48, 0.22, 0.14, (100, 60, 42)),
+                             (0.79, 0.18, 0.11, (126, 68, 48))):
+        for t in (0.35, 0.65):
+            cv.line(x + rx * w, water_y + (ry + 0.10 * t) * h,
+                    x + (rx + rw) * w, water_y + (ry + 0.10 * t) * h,
+                    2, tone)
+    # floating debris: planks and a barrel riding the surface
+    for dx, dy, dl, tone in ((0.10, 0.60, 0.05, (150, 116, 76)),
+                             (0.66, 0.66, 0.04, (140, 106, 68)),
+                             (0.88, 0.58, 0.045, (150, 116, 76))):
+        cv.line(x + dx * w, y + dy * h, x + (dx + dl) * w,
+                y + (dy + 0.015) * h, 4, tone)
+    cv.circle(x + 0.30 * w, y + 0.90 * h, 0.018 * h, (122, 74, 52))
     # wave lines
     for i, wy in enumerate((0.60, 0.72, 0.84, 0.94)):
         yy = y + wy * h
@@ -561,6 +584,13 @@ def scene_floods(cv, x, y, w, h):
             (186, 172, 140), (52, 56, 66))
     cv.line(bx + 0.06 * w, by - 0.10 * h, bx + 0.13 * w, by + 0.06 * h, 3,
             (120, 88, 52))
+    # wake trailing the boat and ripples at the hull
+    for t in (0.0, 0.05, 0.10):
+        cv.line(bx - 0.17 * w, by + (0.05 + t) * h,
+                bx - (0.24 + t) * w, by + (0.08 + t) * h, 2,
+                (150, 178, 200))
+    cv.line(bx - 0.13 * w, by + 0.11 * h, bx + 0.13 * w, by + 0.11 * h,
+            2, (170, 196, 214))
 
 
 def scene_gulf(cv, x, y, w, h):
@@ -577,6 +607,20 @@ def scene_gulf(cv, x, y, w, h):
                (hx + 0.02 * w, hy + hh)]], (122, 52, 40))
     cv.rect(hx, hy + hh - 0.02 * h, hw - 0.02 * w, 0.02 * h, (30, 30, 34))
     cv.rect(hx + 0.05 * w, hy - 0.05 * h, 0.50 * w, 0.05 * h, (150, 142, 128))
+    # deck cargo: container boxes and a pipe run along the deck
+    for i, tone in enumerate(((168, 84, 60), (70, 110, 130),
+                              (120, 128, 90))):
+        cv.rect(hx + (0.08 + i * 0.13) * w, hy - 0.10 * h, 0.11 * w,
+                0.05 * h, tone)
+        cv.line(hx + (0.08 + i * 0.13) * w, hy - 0.075 * h,
+                hx + (0.19 + i * 0.13) * w, hy - 0.075 * h, 2,
+                (90, 84, 74))
+    cv.line(hx + 0.05 * w, hy - 0.015 * h, hx + 0.55 * w, hy - 0.015 * h,
+            3, (104, 96, 84))
+    # portholes along the hull
+    for i in range(9):
+        cv.circle(hx + (0.06 + i * 0.075) * w, hy + 0.055 * h, 2.2,
+                  (232, 214, 178))
     # bridge tower at the stern
     bx = hx + 0.60 * w
     cv.rect(bx, hy - 0.16 * h, 0.10 * w, 0.16 * h, (232, 228, 218))
@@ -606,6 +650,16 @@ def scene_gulf(cv, x, y, w, h):
                (fx2 + 0.03 * w, fy2)]], (232, 120, 32))
     cv.polys([[(fx2 - 0.015 * w, fy2), (fx2, fy2 - 0.05 * h),
                (fx2 + 0.015 * w, fy2)]], (248, 196, 80))
+    # sun glitter on the water under the low sun, and bow foam
+    for i, (gx, gy, gl) in enumerate(((0.78, 0.62, 0.07), (0.80, 0.70, 0.10),
+                                      (0.77, 0.79, 0.06), (0.81, 0.88, 0.09),
+                                      (0.79, 0.95, 0.05))):
+        cv.line(x + gx * w, y + gy * h, x + (gx + gl) * w, y + gy * h,
+                2, (214, 190, 150) if i % 2 == 0 else (188, 168, 132))
+    for t in (0.0, 0.03, 0.06):
+        cv.line(hx + hw - 0.01 * w, hy + hh + (0.01 + t) * h,
+                hx + hw + (0.03 + t) * w, hy + hh + (0.02 + t) * h, 2,
+                (220, 230, 228))
     # wave lines
     for wy in (0.72, 0.86, 0.96):
         yy = y + wy * h
@@ -634,11 +688,35 @@ def scene_mine(cv, x, y, w, h):
                (x + w, y + 0.68 * h), (x, y + 0.68 * h)]],
              (188, 152, 104))
     cv.rect(x, y + 0.62 * h, w, h * 0.38, (214, 186, 140))
-    # open-pit terraces, right side
+    # open-pit terraces, right side, with a lit edge on each bench
     for i in range(4):
         ty = y + (0.66 + i * 0.07) * h
         cv.rect(x + (0.62 + i * 0.05) * w, ty, (0.38 - i * 0.05) * w,
                 0.05 * h, (150, 112, 70) if i % 2 == 0 else (168, 128, 82))
+        cv.line(x + (0.62 + i * 0.05) * w, ty,
+                x + (1.0 - i * 0.0) * w, ty, 2, (226, 200, 156))
+    # haul truck on the plain: loaded bed, cab, two wheels with hubs,
+    # and a small dust plume behind it
+    tx, ty = x + 0.44 * w, y + 0.90 * h
+    cv.polys([[(tx - 0.09 * w, ty - 0.10 * h), (tx + 0.03 * w, ty - 0.10 * h),
+               (tx + 0.02 * w, ty - 0.03 * h), (tx - 0.08 * w, ty - 0.03 * h)]],
+             (176, 124, 62))
+    cv.line(tx - 0.09 * w, ty - 0.10 * h, tx + 0.03 * w, ty - 0.10 * h, 3,
+            (120, 84, 44))
+    cv.polys([[(tx + 0.03 * w, ty - 0.075 * h), (tx + 0.075 * w, ty - 0.075 * h),
+               (tx + 0.085 * w, ty - 0.03 * h), (tx + 0.03 * w, ty - 0.03 * h)]],
+             (238, 232, 218))
+    cv.rect(tx + 0.045 * w, ty - 0.068 * h, 0.022 * w, 0.02 * h,
+            (46, 54, 120))
+    cv.rect(tx - 0.095 * w, ty - 0.03 * h, 0.185 * w, 0.018 * h, (90, 66, 40))
+    for wx in (-0.055, 0.055):
+        cv.circle(tx + wx * w, ty - 0.008 * h, 0.020 * h, (36, 36, 40))
+        cv.circle(tx + wx * w, ty - 0.008 * h, 0.008 * h, (168, 164, 156))
+    for i, (dx, dy, dr) in enumerate(((-0.13, -0.05, 0.016),
+                                      (-0.16, -0.035, 0.022),
+                                      (-0.19, -0.02, 0.028))):
+        cv.circle(tx + dx * w, ty + dy * h, dr * h,
+                  (216, 196, 158) if i % 2 == 0 else (206, 186, 148))
     # mine camp: low buildings with windows and a door, containers
     cv.rect(x + 0.05 * w, y + 0.70 * h, 0.16 * w, 0.12 * h, (240, 234, 220))
     cv.rect(x + 0.05 * w, y + 0.70 * h, 0.16 * w, 0.025 * h, (120, 96, 66))
@@ -688,9 +766,12 @@ def lonlat_to_map(lon, lat, mx, my, mw, mh):
 
 
 def draw_map(cv, mx, my, mw, mh):
+    # LAND points are already normalized map coordinates (x 0..1 spans
+    # lon -180..180, y 0..1 spans lat 85..-60), so they map straight onto
+    # the map rectangle; running them through lonlat_to_map again would
+    # squash every continent into a blob at the centre.
     for _name, pts in LAND:
-        poly = [lonlat_to_map(lon, lat, mx, my, mw, mh)
-                for lon, lat in pts]
+        poly = [(mx + nx * mw, my + ny * mh) for nx, ny in pts]
         cv.polys([poly], SAND)
         for i in range(len(poly)):
             x0, y0 = poly[i]
@@ -699,18 +780,28 @@ def draw_map(cv, mx, my, mw, mh):
 
 
 def draw_pins(cv, mx, my, mw, mh, stories):
-    """Two passes: (1) leader lines + anchor dots, (2) opaque pins last."""
+    """Two passes: (1) leader lines + anchor dots, (2) markers last.
+
+    Each story number appears exactly once, on the story's first pin.
+    Extra pins of the same story (a flood story spans three countries)
+    are drawn as small filled markers in the region colour, no numeral,
+    so a number can never be read as two different stories.
+    """
     pin_list = []
     for st in stories:
-        for lon, lat, dx, dy in st["pins"]:
+        for j, (lon, lat, dx, dy) in enumerate(st["pins"]):
             ax, ay = lonlat_to_map(lon, lat, mx, my, mw, mh)
             px, py = ax + sc(dx), ay + sc(dy)
-            pin_list.append((ax, ay, px, py, st))
-    for ax, ay, px, py, st in pin_list:
+            pin_list.append((ax, ay, px, py, st, j == 0))
+    for ax, ay, px, py, st, _first in pin_list:
         if abs(px - ax) > 2 or abs(py - ay) > 2:
             cv.line(ax, ay, px, py, 2, (90, 88, 80))
         cv.circle(ax, ay, 4, INK)
-    for ax, ay, px, py, st in pin_list:
+    for ax, ay, px, py, st, first in pin_list:
+        if not first:
+            cv.circle(px, py, sc(6.5), WHITE)
+            cv.circle(px, py, sc(4.5), REGION[st["region"]])
+            continue
         cv.circle(px, py, sc(10), WHITE)
         cv.ring(px, py, sc(10), sc(2.5), REGION[st["region"]])
         label = str(st["n"])
@@ -769,7 +860,8 @@ def draw_masthead(cv):
     cv.diamond(sc(512), y, sc(6), ACCENT_DK)
     cv.text(sc(30), sc(98), sc(19), "SATURDAY 5 DECEMBER 2026", INK,
             "bitter_b")
-    cv.text(sc(994), sc(102), sc(10.5), "ONE PAGE · WORLD NEWS · 40 STORIES",
+    cv.text(sc(994), sc(102), sc(10.5),
+            "ONE PAGE · WORLD NEWS · " + str(len(STORIES)) + " STORIES",
             GREY, "inter_sb", align="right")
 
 
@@ -779,7 +871,7 @@ def draw_hero(cv, st, x, y, w):
     num_colour = WHITE if st["n"] == 1 else ACCENT_DK
     cap = cv.fit_cap(st["bignum"], sc(30), sc(150), "bitter_b")
     cv.text(x + sc(10), y + sc(8), cap, st["bignum"], num_colour, "bitter_b")
-    cap_label = {1: "DEAD ACROSS ASIA", 2: "TANKERS HIT BY MINES",
+    cap_label = {1: "DEAD ACROSS ASIA", 2: "TANKERS HIT MINES — IRAN SAYS",
                  3: "RESCUED AT THE MINE"}[st["n"]]
     cv.text(x + sc(10), y + sc(8) + cap + sc(4), sc(8), cap_label,
             num_colour, "inter_sb")
@@ -839,7 +931,7 @@ def draw_bottom(cv, stories, cols_x, y, w):
     cv.hline(sc(30), sc(994), y, sc(1.5), INK)
     cv.text(sc(30), y + sc(5), sc(9), "MORE OF THE DAY", ACCENT, "inter_sb")
     yy = y + sc(20)
-    pitch = sc(27)
+    pitch = sc(28)
     per = [9, 9, 8]
     idx = 0
     for c, cx in enumerate(cols_x):
@@ -860,12 +952,12 @@ def draw_bottom(cv, stories, cols_x, y, w):
             src_w = cv.text_w(st["source"], sc(9), "inter_r")
             brief = cv.trunc(st["brief"], sc(10),
                              w - sc(10) - src_w - sc(8), "inter_r")
-            cv.text(cx + sc(10), iy + sc(13.5), sc(10), brief, INK,
+            cv.text(cx + sc(10), iy + sc(14.5), sc(10), brief, INK,
                     "inter_r")
-            cv.text(cx + w - src_w, iy + sc(13.5), sc(9), st["source"],
+            cv.text(cx + w - src_w, iy + sc(14.5), sc(9), st["source"],
                     GREY, "inter_r")
             if i < per[c] - 1:
-                cv.hline(cx, cx + w, iy + sc(24.5), sc(1), LINE)
+                cv.hline(cx, cx + w, iy + sc(26), sc(1), LINE)
 
 
 def draw_footer(cv, y):
@@ -893,10 +985,16 @@ def draw_footer(cv, y):
 
 
 def build():
-    # mechanical checks before drawing
-    assert sum(REGION_COUNT.values()) == 40, "region counts must sum to 40"
-    assert len(STORIES) == 37, "37 printed entries"
-    assert sum(len(st["pins"]) for st in STORIES) == 40, "40 pins"
+    # mechanical checks before drawing: numbers, counts and pins all
+    # derive from STORIES, so assert the data itself is coherent.
+    nums = [s["n"] for s in STORIES]
+    assert nums == list(range(1, len(STORIES) + 1)), \
+        "story numbers must run 1..N with no gaps or duplicates"
+    assert sum(REGION_COUNT.values()) == len(STORIES), \
+        "region counts must sum to the number of printed stories"
+    assert all(len(s["pins"]) >= 1 for s in STORIES), \
+        "every story needs at least one map pin"
+    assert all(s["cert"] in CERT_COLOUR for s in STORIES)
     heroes = [s for s in STORIES if s["kind"] == "hero"]
     secondary = [s for s in STORIES if s["kind"] == "secondary"]
     briefs = [s for s in STORIES if s["kind"] == "brief"]
@@ -913,11 +1011,11 @@ def build():
     map_x, map_y, map_w, map_h = sc(30), sc(402), sc(536), sc(216)
     draw_map(cv, map_x, map_y, map_w, map_h)
     draw_pins(cv, map_x, map_y, map_w, map_h, STORIES)
-    draw_count_bar(cv, map_x, sc(622), map_w, sc(20))
+    draw_count_bar(cv, map_x, sc(620), map_w, sc(20))
     draw_secondary(cv, secondary, sc(586), sc(402), sc(408))
 
-    draw_bottom(cv, briefs, [sc(30), sc(358), sc(686)], sc(648), sc(308))
-    draw_footer(cv, sc(914))
+    draw_bottom(cv, briefs, [sc(30), sc(358), sc(686)], sc(644), sc(308))
+    draw_footer(cv, sc(918))
     return cv.downscale2x()
 
 
